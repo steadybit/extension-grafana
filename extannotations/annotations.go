@@ -444,6 +444,9 @@ func findAnnotations(ctx context.Context, client *resty.Client, annotation *Anno
 	if err != nil {
 		return nil, resp, err
 	}
+	if !resp.IsSuccess() {
+		return nil, resp, fmt.Errorf("grafana API responded with unexpected status code %d while searching annotations: %s", resp.StatusCode(), strings.TrimSpace(resp.String()))
+	}
 
 	return annotationsFound, resp, nil
 }

@@ -389,6 +389,24 @@ func TestFindAnnotationsStaysUnboundedWithoutStartTime(t *testing.T) {
 	require.Empty(t, gotQuery.Get("to"))
 }
 
+// TestFindAnnotationsFailsOnNon2xx makes sure an auth error is not mistaken for "no annotation found".
+func TestFindAnnotationsFailsOnNon2xx(t *testing.T) {
+	client := resty.New()
+	httpmock.ActivateNonDefault(client.GetClient())
+	defer httpmock.DeactivateAndReset()
+
+	httpmock.RegisterResponder("GET", "/api/annotations",
+		httpmock.NewStringResponder(401, `{"message":"invalid API key"}`))
+
+	annotations, _, err := findAnnotations(context.TODO(), client,
+		&AnnotationBody{Tags: []string{"exec_id:73983", "exp_key:ADM-891"}})
+
+	require.Error(t, err)
+	require.Nil(t, annotations)
+	require.Contains(t, err.Error(), "401")
+	require.Contains(t, err.Error(), "invalid API key")
+}
+
 // TestPatchAnnotation tests the patchAnnotation function
 func TestPatchAnnotation(t *testing.T) {
 	client := resty.New()
