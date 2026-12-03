@@ -9,8 +9,10 @@ package extalertrules
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/go-resty/resty/v2"
@@ -95,15 +97,24 @@ func (d *alertDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescr
 }
 
 func (d *alertDiscovery) DiscoverTargets(ctx context.Context) ([]discovery_kit_api.Target, error) {
-	return getAllAlertRules(ctx, RestyClient), nil
+	return getAllAlertRules(ctx, RestyClient)
 }
 
-func getAllAlertRules(ctx context.Context, client *resty.Client) []discovery_kit_api.Target {
+// getAllAlertRules returns an error only if every source failed (the datasource list or all
+// datasources, and the Grafana-managed rules); a partial failure keeps the targets found so far.
+func getAllAlertRules(ctx context.Context, client *resty.Client) ([]discovery_kit_api.Target, error) {
 	result := make([]discovery_kit_api.Target, 0, 1000)
 	urlParsed, _ := url.Parse(client.BaseURL)
 	grafanaHost := urlParsed.Hostname()
 
-	datasources := getAllCompatibleDatasource(ctx, client)
+	var errs []error
+	sources := 1 // the Grafana-managed rules
+	datasources, err := getAllCompatibleDatasource(ctx, client)
+	if err != nil {
+		sources++
+		errs = append(errs, err)
+	}
+	sources += len(datasources)
 	// for every datasource compatible
 	for _, datasource := range datasources {
 		var perDatasourceResponse AlertsStates
@@ -113,15 +124,18 @@ func getAllAlertRules(ctx context.Context, client *resty.Client) []discovery_kit
 			Get(fmt.Sprintf("/api/prometheus/%s/api/v1/rules", datasource.UID))
 
 		if err != nil {
-			log.Err(err).Msgf("Failed to retrieve alerts states from Grafana. Full response: %v", res.String())
-			return result
+			log.Err(err).Msgf("Failed to retrieve alerts states from Grafana for datasource %s.", datasource.Name)
+			errs = append(errs, fmt.Errorf("failed to retrieve alert rules of datasource %s: %w", datasource.Name, err))
+			continue
 		}
 
 		if res.StatusCode() != 200 && res.StatusCode() != 404 {
-			log.Warn().Msgf("Grafana API responded with unexpected status code %d while retrieving alert states. Full response: %v",
+			log.Warn().Msgf("Grafana API responded with unexpected status code %d while retrieving alert states for datasource %s. Full response: %v",
 				res.StatusCode(),
+				datasource.Name,
 				res.String())
-			return result
+			errs = append(errs, fmt.Errorf("grafana API responded with unexpected status code %d while retrieving alert rules of datasource %s: %s", res.StatusCode(), datasource.Name, strings.TrimSpace(res.String())))
+			continue
 		} else {
 			log.Trace().Msgf("Grafana response: %v", perDatasourceResponse.AlertsData)
 
@@ -157,14 +171,13 @@ func getAllAlertRules(ctx context.Context, client *resty.Client) []discovery_kit
 		Get("/api/prometheus/grafana/api/v1/rules")
 
 	if err != nil {
-		log.Err(err).Msgf("Failed to retrieve alerts states from Grafana. Full response: %v", res.String())
-		return result
-	}
-
-	if res.StatusCode() != 200 && res.StatusCode() != 404 {
+		log.Err(err).Msg("Failed to retrieve Grafana-managed alerts states from Grafana.")
+		errs = append(errs, fmt.Errorf("failed to retrieve Grafana-managed alert rules: %w", err))
+	} else if res.StatusCode() != 200 && res.StatusCode() != 404 {
 		log.Warn().Msgf("Grafana API responded with unexpected status code %d while retrieving alert states. Full response: %v",
 			res.StatusCode(),
 			res.String())
+		errs = append(errs, fmt.Errorf("grafana API responded with unexpected status code %d while retrieving Grafana-managed alert rules: %s", res.StatusCode(), strings.TrimSpace(res.String())))
 	} else {
 		log.Trace().Msgf("Grafana response: %v", grafanaAlertRules.AlertsData)
 
@@ -190,7 +203,10 @@ func getAllAlertRules(ctx context.Context, client *resty.Client) []discovery_kit
 		}
 	}
 
-	return discovery_kit_commons.ApplyAttributeExcludes(dedupeTargetsById(result), config.Config.DiscoveryAttributesExcludesAlert)
+	if len(errs) == sources {
+		return nil, errors.Join(errs...)
+	}
+	return discovery_kit_commons.ApplyAttributeExcludes(dedupeTargetsById(result), config.Config.DiscoveryAttributesExcludesAlert), nil
 }
 
 // isAlertingRule filters out recording rules: they have no alert state, so they cannot be checked.
@@ -217,7 +233,7 @@ func dedupeTargetsById(targets []discovery_kit_api.Target) []discovery_kit_api.T
 	return deduped
 }
 
-func getAllCompatibleDatasource(ctx context.Context, client *resty.Client) []DataSource {
+func getAllCompatibleDatasource(ctx context.Context, client *resty.Client) ([]DataSource, error) {
 	var grafanaResponse []DataSource
 	res, err := client.R().
 		SetContext(ctx).
@@ -225,8 +241,8 @@ func getAllCompatibleDatasource(ctx context.Context, client *resty.Client) []Dat
 		Get("/api/datasources")
 
 	if err != nil {
-		log.Err(err).Msgf("Failed to retrieve alerts states from Grafana. Full response: %v", res.String())
-		return grafanaResponse
+		log.Err(err).Msg("Failed to retrieve datasources from Grafana.")
+		return nil, fmt.Errorf("failed to retrieve datasources: %w", err)
 	}
 
 	grafanaResponseFiltered := make([]DataSource, 0)
@@ -234,6 +250,7 @@ func getAllCompatibleDatasource(ctx context.Context, client *resty.Client) []Dat
 		log.Warn().Msgf("Grafana API responded with unexpected status code %d while retrieving alert states. Full response: %v",
 			res.StatusCode(),
 			res.String())
+		return nil, fmt.Errorf("grafana API responded with unexpected status code %d while retrieving datasources: %s", res.StatusCode(), strings.TrimSpace(res.String()))
 	} else {
 		for _, ds := range grafanaResponse {
 			if isAlertRuleCompatible(ds) && isDatasourceHealthy(ctx, client, ds) {
@@ -243,7 +260,7 @@ func getAllCompatibleDatasource(ctx context.Context, client *resty.Client) []Dat
 		log.Trace().Msgf("Grafana response: %v", grafanaResponse)
 		log.Trace().Msgf("Grafana filtered response: %v", grafanaResponseFiltered)
 	}
-	return grafanaResponseFiltered
+	return grafanaResponseFiltered, nil
 }
 
 func isAlertRuleCompatible(ds DataSource) bool {
