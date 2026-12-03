@@ -495,7 +495,7 @@ func patchAnnotation(ctx context.Context, client *resty.Client, annotation *Anno
 	}
 
 	if !res.IsSuccess() {
-		log.Err(err).Msgf("Grafana API responded with unexpected status code %d while patching annotations. Full response: %v", res.StatusCode(), res.String())
+		log.Error().Msgf("Grafana API responded with unexpected status code %d while patching annotations. Full response: %v", res.StatusCode(), res.String())
 	} else {
 		log.Debug().Msgf("Successfully patched annotation %s", annotation.ID)
 	}
@@ -516,12 +516,12 @@ func handlePostAnnotation(ctx context.Context, client *resty.Client, annotation 
 		Post("/api/annotations")
 
 	if err != nil {
-		log.Err(err).Msgf("Failed to post annotation, body: %v. Full response: %v", annotationBytes, res.String())
+		log.Err(err).Msgf("Failed to post annotation, body: %s. Full response: %v", annotationBytes, res.String())
 		return
 	}
 
 	if !res.IsSuccess() {
-		log.Err(err).Msgf("Grafana API responded with unexpected status code %d while posting annotations. Full response: %v", res.StatusCode(), res.String())
+		log.Error().Msgf("Grafana API responded with unexpected status code %d while posting annotations. Full response: %v", res.StatusCode(), res.String())
 	}
 }
 
