@@ -29,11 +29,39 @@ import (
 
 const selfSignedCaConfigMap = "grafana-self-signed-ca"
 
-// TestWithMinikubeSelfSignedCertificate runs the extension against a Grafana served over HTTPS with a
-// self-signed certificate: it must refuse the connection by default, and accept it once the operator either
-// skips verification or mounts the CA. Each configuration gets its own cluster, as the e2e harness cannot
-// reconfigure a Deployment in place (it waits on the terminating pod of the previous revision).
-func TestWithMinikubeSelfSignedCertificate(t *testing.T) {
+// The TestWithMinikubeSelfSignedCertificate* tests run the extension against a Grafana served over HTTPS
+// with a self-signed certificate: it must refuse the connection by default, and accept it once the operator
+// either skips verification or mounts the CA. Each configuration gets its own cluster, as the e2e harness
+// cannot reconfigure a Deployment in place (it waits on the terminating pod of the previous revision). They
+// are separate tests so CI runs each in its own job, in parallel.
+
+func TestWithMinikubeSelfSignedCertificateRejected(t *testing.T) {
+	withSelfSignedGrafana(t, "rejects self-signed certificate by default", nil, testNoAlertRulesDiscovered)
+}
+
+func TestWithMinikubeSelfSignedCertificateInsecureSkipVerify(t *testing.T) {
+	withSelfSignedGrafana(t, "accepts self-signed certificate with insecureSkipVerify",
+		[]string{"--set", "grafana.insecureSkipVerify=true"},
+		func(*mockServer) func(t *testing.T, m *e2e.Minikube, e *e2e.Extension) { return testDiscovery })
+}
+
+func TestWithMinikubeSelfSignedCertificateMountedCA(t *testing.T) {
+	withSelfSignedGrafana(t, "accepts self-signed certificate with mounted CA",
+		[]string{
+			"--set", "extraEnv[0].name=SSL_CERT_DIR",
+			"--set", "extraEnv[0].value=/etc/ssl/extra-certs:/etc/ssl/certs",
+			"--set", "extraVolumeMounts[0].name=extra-certs",
+			"--set", "extraVolumeMounts[0].mountPath=/etc/ssl/extra-certs",
+			"--set", "extraVolumeMounts[0].readOnly=true",
+			"--set", "extraVolumes[0].name=extra-certs",
+			"--set", "extraVolumes[0].configMap.name=" + selfSignedCaConfigMap,
+		},
+		func(*mockServer) func(t *testing.T, m *e2e.Minikube, e *e2e.Extension) { return testDiscovery })
+}
+
+// withSelfSignedGrafana starts a mock Grafana with a fresh self-signed certificate, deploys the extension with
+// the given Helm args into a new cluster that has the CA as a ConfigMap, and runs the test built by newTest.
+func withSelfSignedGrafana(t *testing.T, name string, args []string, newTest func(server *mockServer) func(t *testing.T, m *e2e.Minikube, e *e2e.Extension)) {
 	cert, caFile := generateSelfSignedCert(t)
 	server := createMockGrafanaServerWithTLS(&cert)
 	defer server.http.Close()
@@ -46,55 +74,20 @@ func TestWithMinikubeSelfSignedCertificate(t *testing.T) {
 		return m.CreateConfigMap("default", selfSignedCaConfigMap, caFile)
 	}
 
-	scenarios := []struct {
-		name string
-		args []string
-		test func(t *testing.T, m *e2e.Minikube, e *e2e.Extension)
-	}{
-		{
-			name: "rejects self-signed certificate by default",
-			test: testNoAlertRulesDiscovered(server),
-		},
-		{
-			name: "accepts self-signed certificate with insecureSkipVerify",
-			args: []string{"--set", "grafana.insecureSkipVerify=true"},
-			test: testDiscovery,
-		},
-		{
-			name: "accepts self-signed certificate with mounted CA",
-			args: []string{
-				"--set", "extraEnv[0].name=SSL_CERT_DIR",
-				"--set", "extraEnv[0].value=/etc/ssl/extra-certs:/etc/ssl/certs",
-				"--set", "extraVolumeMounts[0].name=extra-certs",
-				"--set", "extraVolumeMounts[0].mountPath=/etc/ssl/extra-certs",
-				"--set", "extraVolumeMounts[0].readOnly=true",
-				"--set", "extraVolumes[0].name=extra-certs",
-				"--set", "extraVolumes[0].configMap.name=" + selfSignedCaConfigMap,
-			},
-			test: testDiscovery,
+	extFactory := e2e.HelmExtensionFactory{
+		Name: "extension-grafana",
+		Port: 8083,
+		ExtraArgs: func(m *e2e.Minikube) []string {
+			return append([]string{
+				"--set", fmt.Sprintf("grafana.apiBaseUrl=https://host.minikube.internal:%s", port),
+				"--set", "grafana.serviceToken=service-token-123",
+				"--set", "logging.level=trace",
+			}, args...)
 		},
 	}
-
-	for _, scenario := range scenarios {
-		t.Run(scenario.name, func(t *testing.T) {
-			// Count only this scenario's handshake errors, so the assertion does not depend on scenario order.
-			server.tlsHandshakeErrors.Store(0)
-			extFactory := e2e.HelmExtensionFactory{
-				Name: "extension-grafana",
-				Port: 8083,
-				ExtraArgs: func(m *e2e.Minikube) []string {
-					return append([]string{
-						"--set", fmt.Sprintf("grafana.apiBaseUrl=https://host.minikube.internal:%s", port),
-						"--set", "grafana.serviceToken=service-token-123",
-						"--set", "logging.level=trace",
-					}, scenario.args...)
-				},
-			}
-			e2e.WithMinikube(t, e2e.DefaultMinikubeOpts().AfterStart(installCaConfigMap), &extFactory, []e2e.WithMinikubeTestCase{
-				{Name: scenario.name, Test: scenario.test},
-			})
-		})
-	}
+	e2e.WithMinikube(t, e2e.DefaultMinikubeOpts().AfterStart(installCaConfigMap), &extFactory, []e2e.WithMinikubeTestCase{
+		{Name: name, Test: newTest(server)},
+	})
 }
 
 // testNoAlertRulesDiscovered asserts the extension reached the mock but aborted the TLS handshake, and so
