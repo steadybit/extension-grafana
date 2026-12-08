@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: a failed annotation search is reported as an error; discovery reports an error when every data source fails
+
 ## v1.2.1
 
 - chore(deps): bump github.com/KimMachineGun/automemlimit
