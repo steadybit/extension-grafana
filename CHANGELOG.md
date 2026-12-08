@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## v1.2.2
 
+- chore(deps): bump extension-kit to v1.13.1 and discovery-kit SDK to v1.5.1
+- chore(deps): update action_kit_sdk to v1.4.3 and discovery_kit_sdk to v1.5.2
+- chore(deps): update discovery_kit_sdk to v1.5.3
+- chore(deps): update discovery_kit_sdk to v1.6.0
+- chore: expect a discovery error for an untrusted certificate in e2e
+- chore: fail the alert rule discovery when every source fails
+- chore: log failed Grafana API calls at error level
+- chore: stop passing the unused token to ghcr-cleanup (#130)
+- chore: treat a failed annotation search as an error
+- ci: run the two e2e suites in parallel jobs, outside the audit (#132)
 - fix: a failed annotation search is reported as an error; discovery reports an error when every data source fails
 
 ## v1.2.1
