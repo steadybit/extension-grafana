@@ -53,7 +53,7 @@ func (d *alertDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       TargetType,
 		Label:    discovery_kit_api.PluralLabel{One: "Grafana alert rule", Other: "Grafana alert rules"},
-		Category: new("monitoring"),
+		Category: new("Monitoring"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(targetIcon),
 		Table: discovery_kit_api.Table{
