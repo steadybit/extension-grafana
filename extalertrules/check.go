@@ -57,8 +57,8 @@ func (m *AlertRuleStateCheckAction) NewEmptyState() AlertRuleCheckState {
 func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.check", TargetType),
-		Label:       "Alert Rule Check",
-		Description: "collects information about the alert rule state and optionally verifies that the state value is the one expected.",
+		Label:       "Alert rule check",
+		Description: "Collects information about the alert rule state and optionally verifies that the state value is the one expected.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(targetIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
@@ -66,8 +66,8 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "alert rule id",
-					Description: new("Find alert rule by id"),
+					Label:       "Alert rule ID",
+					Description: new("Find alert rule by ID"),
 					Query:       "grafana.alert-rule.id=\"\"",
 				},
 			}),
@@ -88,7 +88,7 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 			},
 			{
 				Name:        "expectedStateList",
-				Label:       "Expected State List",
+				Label:       "Expected state list",
 				Description: new(""),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Options: new([]action_kit_api.ParameterOption{
@@ -114,8 +114,8 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 			},
 			{
 				Name:         "stateCheckMode",
-				Label:        "State Check Mode",
-				Description:  new("How often should the state be checked ?"),
+				Label:        "State check mode",
+				Description:  new("How often should the state be checked?"),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(stateCheckModeAllTheTime),
 				Options: new([]action_kit_api.ParameterOption{
