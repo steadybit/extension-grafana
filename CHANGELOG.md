@@ -13,6 +13,7 @@
 - chore: treat a failed annotation search as an error
 - ci: run the two e2e suites in parallel jobs, outside the audit (#132)
 - fix: a failed annotation search is reported as an error; discovery reports an error when every data source fails
+- fix: targets no longer disappear while the extension runs its first discovery after a restart. Until that discovery has finished, the extension tells the agent that it is not ready yet instead of reporting no targets, and the agent keeps the targets it already had. Needs [agent 2.5.1](https://changelog.steadybit.com/#agent-2.5.1) or later.
 
 ## v1.2.1
 
