@@ -57,8 +57,8 @@ func (m *AlertRuleStateCheckAction) NewEmptyState() AlertRuleCheckState {
 func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.check", TargetType),
-		Label:       "Alert Rule Check",
-		Description: "collects information about the alert rule state and optionally verifies that the state value is the one expected.",
+		Label:       "Alert rule check",
+		Description: "Collects information about the alert rule state and optionally verifies that the state value is the one expected.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(targetIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
@@ -66,8 +66,8 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionAll),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "alert rule id",
-					Description: new("Find alert rule by id"),
+					Label:       "Alert rule ID",
+					Description: new("Find alert rule by ID"),
 					Query:       "grafana.alert-rule.id=\"\"",
 				},
 			}),
@@ -88,7 +88,7 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 			},
 			{
 				Name:        "expectedStateList",
-				Label:       "Expected State List",
+				Label:       "Expected state list",
 				Description: new(""),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Options: new([]action_kit_api.ParameterOption{
@@ -114,8 +114,8 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 			},
 			{
 				Name:         "stateCheckMode",
-				Label:        "State Check Mode",
-				Description:  new("How often should the state be checked ?"),
+				Label:        "State check mode",
+				Description:  new("How often should the state be checked?"),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(stateCheckModeAllTheTime),
 				Options: new([]action_kit_api.ParameterOption{
@@ -144,7 +144,7 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 		Widgets: new([]action_kit_api.Widget{
 			action_kit_api.StateOverTimeWidget{
 				Type:  action_kit_api.ComSteadybitWidgetStateOverTime,
-				Title: "Grafana Prometheus Alert Rule State",
+				Title: "Grafana Prometheus alert rule state",
 				Identity: action_kit_api.StateOverTimeWidgetIdentityConfig{
 					From: "grafana.alert-rule.id",
 				},
@@ -174,7 +174,7 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 func (m *AlertRuleStateCheckAction) Prepare(_ context.Context, state *AlertRuleCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	alertRuleId := request.Target.Attributes["grafana.alert-rule.id"]
 	if len(alertRuleId) == 0 {
-		return nil, new(extension_kit.ToError("Target is missing the 'grafana.alert-rule.id' attribute.", nil))
+		return nil, new(extension_kit.ToError("Target is missing the 'grafana.alert-rule.id' attribute", nil))
 	}
 
 	duration := request.Config["duration"].(float64)
@@ -240,7 +240,7 @@ func AlertRuleCheckStatus(ctx context.Context, state *AlertRuleCheckState, clien
 				if state.FailEarly {
 					// Fail as soon as a deviating state is observed (present tense - it is deviating now).
 					checkError = new(action_kit_api.ActionKitError{
-						Title: fmt.Sprintf("AlertRule '%s' has state '%s' whereas '%s' is expected.",
+						Title: fmt.Sprintf("Alert rule '%s' has state '%s' whereas '%s' is expected",
 							alertRule.Name,
 							alertRule.State,
 							state.ExpectedState),
@@ -250,7 +250,7 @@ func AlertRuleCheckStatus(ctx context.Context, state *AlertRuleCheckState, clien
 					// Keep collecting events and remember the deviation to report it at the end of the
 					// step (past tense - the state may have recovered by the time this is reported).
 					state.DeviationSeen = true
-					state.DeviationTitle = fmt.Sprintf("AlertRule '%s' had state '%s' whereas '%s' is expected.",
+					state.DeviationTitle = fmt.Sprintf("Alert rule '%s' had state '%s' whereas '%s' is expected",
 						alertRule.Name,
 						alertRule.State,
 						state.ExpectedState)
@@ -268,7 +268,7 @@ func AlertRuleCheckStatus(ctx context.Context, state *AlertRuleCheckState, clien
 			}
 			if completed && !state.StateCheckSuccess {
 				checkError = new(action_kit_api.ActionKitError{
-					Title: fmt.Sprintf("AlertRule '%s' didn't have status '%s' at least once.",
+					Title: fmt.Sprintf("Alert rule '%s' didn't have status '%s' at least once",
 						alertRule.Name,
 						state.ExpectedState),
 					Status: extutil.Ptr(action_kit_api.Failed),
@@ -295,12 +295,12 @@ func getAlertState(ctx context.Context, state *AlertRuleCheckState, client *rest
 		Get(uri)
 
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve alerts states from Grafana for Datasource %s with uri %s.", state.AlertRuleDatasource, uri), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve alerts states from Grafana for datasource %s with URI %s", state.AlertRuleDatasource, uri), err)
 	}
 
 	if !res.IsSuccess() {
 		return nil, &extension_kit.ExtensionError{
-			Title:  fmt.Sprintf("Grafana API responded with unexpected status code %d while retrieving alert rule states for Datasource %s", res.StatusCode(), state.AlertRuleDatasource),
+			Title:  fmt.Sprintf("Grafana API responded with unexpected status code %d while retrieving alert rule states for datasource %s", res.StatusCode(), state.AlertRuleDatasource),
 			Detail: new(fmt.Sprintf("Full response: %s", res.String())),
 		}
 	}
@@ -312,7 +312,7 @@ func getAlertState(ctx context.Context, state *AlertRuleCheckState, client *rest
 	}
 
 	return nil, &extension_kit.ExtensionError{
-		Title:  fmt.Sprintf("Failed to retrieve your alert rule %s from Grafana for Datasource %s.", state.AlertRuleName, state.AlertRuleDatasource),
+		Title:  fmt.Sprintf("Failed to retrieve your alert rule %s from Grafana for datasource %s", state.AlertRuleName, state.AlertRuleDatasource),
 		Detail: new(fmt.Sprintf("Full response: %s", res.String())),
 	}
 }

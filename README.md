@@ -113,7 +113,7 @@ helm upgrade steadybit-extension-grafana \
     steadybit-extension-grafana/steadybit-extension-grafana
 ```
 
-### Linux Package
+### Linux package
 
 This extension is currently not available as a Linux package.
 
@@ -125,13 +125,13 @@ information about extension registration and how to verify.
 
 ## FAQ
 
-### The extension-grafana is unauthorized to fetch data from grafana (status code 401)
+### The extension-grafana is unauthorized to fetch data from Grafana (status code 401)
 
 Do you provide the service account token to the extension ? Does the token still exists on Grafana ?
 
 _warning: If you want the service account token to survive a Grafana pod deletion or restart, you need to [persist the Grafana data in a DB](https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#database)._
 
-## Version and Revision
+## Version and revision
 
 The version and revision of the extension:
 - are printed during the startup of the extension

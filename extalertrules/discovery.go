@@ -52,8 +52,8 @@ func (d *alertDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 func (d *alertDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
 		Id:       TargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "Grafana Alert Rule", Other: "Grafana Alert Rules"},
-		Category: new("monitoring"),
+		Label:    discovery_kit_api.PluralLabel{One: "Grafana alert rule", Other: "Grafana alert rules"},
+		Category: new("Monitoring"),
 		Version:  extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:     new(targetIcon),
 		Table: discovery_kit_api.Table{
@@ -77,8 +77,8 @@ func (d *alertDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescr
 		{
 			Attribute: "grafana.alert-rule.name",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Alert Rule",
-				Other: "Alert Rules",
+				One:   "Alert rule",
+				Other: "Alert rules",
 			},
 		}, {
 			Attribute: "grafana.alert-rule.group",
