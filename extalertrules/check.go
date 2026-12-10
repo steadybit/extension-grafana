@@ -134,7 +134,7 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 			{
 				Name:         "failEarly",
 				Label:        "Fail early",
-				Description:  new("If enabled, the check fails as soon as a deviating state is observed. If disabled, the check keeps collecting events for the whole duration and only fails at the end of the step. Only affects the 'All the time' mode; 'At least once' can only be evaluated at the end of the step."),
+				Description:  new("If enabled, the check fails as soon as a deviating state is observed. If disabled, the check keeps collecting events for the whole duration and only fails at the end of the step. Only affects the \"All the time\" mode; \"At least once\" can only be evaluated at the end of the step."),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("true"),
 				Required:     new(false),
@@ -174,7 +174,7 @@ func (m *AlertRuleStateCheckAction) Describe() action_kit_api.ActionDescription 
 func (m *AlertRuleStateCheckAction) Prepare(_ context.Context, state *AlertRuleCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	alertRuleId := request.Target.Attributes["grafana.alert-rule.id"]
 	if len(alertRuleId) == 0 {
-		return nil, new(extension_kit.ToError("Target is missing the 'grafana.alert-rule.id' attribute", nil))
+		return nil, new(extension_kit.ToError("Target is missing the \"grafana.alert-rule.id\" attribute", nil))
 	}
 
 	duration := request.Config["duration"].(float64)
@@ -240,7 +240,7 @@ func AlertRuleCheckStatus(ctx context.Context, state *AlertRuleCheckState, clien
 				if state.FailEarly {
 					// Fail as soon as a deviating state is observed (present tense - it is deviating now).
 					checkError = new(action_kit_api.ActionKitError{
-						Title: fmt.Sprintf("Alert rule '%s' has state '%s' whereas '%s' is expected",
+						Title: fmt.Sprintf("Alert rule \"%s\" has state \"%s\" whereas \"%s\" is expected",
 							alertRule.Name,
 							alertRule.State,
 							state.ExpectedState),
@@ -250,7 +250,7 @@ func AlertRuleCheckStatus(ctx context.Context, state *AlertRuleCheckState, clien
 					// Keep collecting events and remember the deviation to report it at the end of the
 					// step (past tense - the state may have recovered by the time this is reported).
 					state.DeviationSeen = true
-					state.DeviationTitle = fmt.Sprintf("Alert rule '%s' had state '%s' whereas '%s' is expected",
+					state.DeviationTitle = fmt.Sprintf("Alert rule \"%s\" had state \"%s\" whereas \"%s\" is expected",
 						alertRule.Name,
 						alertRule.State,
 						state.ExpectedState)
@@ -268,7 +268,7 @@ func AlertRuleCheckStatus(ctx context.Context, state *AlertRuleCheckState, clien
 			}
 			if completed && !state.StateCheckSuccess {
 				checkError = new(action_kit_api.ActionKitError{
-					Title: fmt.Sprintf("Alert rule '%s' didn't have status '%s' at least once",
+					Title: fmt.Sprintf("Alert rule \"%s\" didn't have status \"%s\" at least once",
 						alertRule.Name,
 						state.ExpectedState),
 					Status: extutil.Ptr(action_kit_api.Failed),
