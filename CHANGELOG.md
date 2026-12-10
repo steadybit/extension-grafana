@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: the check mode parameter is called "Check mode", like in the other checks
 - fix: "data source" instead of "datasource" in the attribute label and error messages, as Grafana writes it
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
