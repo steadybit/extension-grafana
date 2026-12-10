@@ -295,7 +295,7 @@ func getAlertState(ctx context.Context, state *AlertRuleCheckState, client *rest
 		Get(uri)
 
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve alerts states from Grafana for data source %s with URI %s", state.AlertRuleDatasource, uri), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve alert states from Grafana for data source %s with URI %s", state.AlertRuleDatasource, uri), err)
 	}
 
 	if !res.IsSuccess() {
