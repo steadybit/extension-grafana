@@ -295,12 +295,12 @@ func getAlertState(ctx context.Context, state *AlertRuleCheckState, client *rest
 		Get(uri)
 
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve alerts states from Grafana for datasource %s with URI %s", state.AlertRuleDatasource, uri), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to retrieve alerts states from Grafana for data source %s with URI %s", state.AlertRuleDatasource, uri), err)
 	}
 
 	if !res.IsSuccess() {
 		return nil, &extension_kit.ExtensionError{
-			Title:  fmt.Sprintf("Grafana API responded with unexpected status code %d while retrieving alert rule states for datasource %s", res.StatusCode(), state.AlertRuleDatasource),
+			Title:  fmt.Sprintf("Grafana API responded with unexpected status code %d while retrieving alert rule states for data source %s", res.StatusCode(), state.AlertRuleDatasource),
 			Detail: new(fmt.Sprintf("Full response: %s", res.String())),
 		}
 	}
@@ -312,7 +312,7 @@ func getAlertState(ctx context.Context, state *AlertRuleCheckState, client *rest
 	}
 
 	return nil, &extension_kit.ExtensionError{
-		Title:  fmt.Sprintf("Failed to retrieve your alert rule %s from Grafana for datasource %s", state.AlertRuleName, state.AlertRuleDatasource),
+		Title:  fmt.Sprintf("Failed to retrieve your alert rule %s from Grafana for data source %s", state.AlertRuleName, state.AlertRuleDatasource),
 		Detail: new(fmt.Sprintf("Full response: %s", res.String())),
 	}
 }
