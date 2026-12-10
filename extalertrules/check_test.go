@@ -175,7 +175,7 @@ func TestAlertRuleCheckStatus_AllTheTimeMode_Mismatch(t *testing.T) {
 	assert.NoError(t, err, "Status call itself should not error")
 	assert.True(t, res.Completed)
 	assert.NotNil(t, res.Error)
-	assert.Contains(t, res.Error.Title, "has state 'firing' whereas")
+	assert.Contains(t, res.Error.Title, "has state \"firing\" whereas")
 }
 
 func newFiringClient() *resty.Client {
@@ -205,7 +205,7 @@ func TestAlertRuleCheckStatus_AllTheTime_FailEarly(t *testing.T) {
 	assert.NoError(t, err)
 	assert.False(t, res.Completed)
 	assert.NotNil(t, res.Error, "fail early should report the deviation immediately")
-	assert.Contains(t, res.Error.Title, "has state 'firing' whereas")
+	assert.Contains(t, res.Error.Title, "has state \"firing\" whereas")
 }
 
 func TestAlertRuleCheckStatus_AllTheTime_FailAtEnd(t *testing.T) {
@@ -233,7 +233,7 @@ func TestAlertRuleCheckStatus_AllTheTime_FailAtEnd(t *testing.T) {
 	assert.NoError(t, err)
 	assert.True(t, res.Completed)
 	assert.NotNil(t, res.Error)
-	assert.Contains(t, res.Error.Title, "had state 'firing' whereas") // past tense at end of step
+	assert.Contains(t, res.Error.Title, "had state \"firing\" whereas") // past tense at end of step
 }
 
 func TestAlertRuleCheckStatus_AllTheTime_FailAtEnd_NoDeviation(t *testing.T) {

@@ -89,8 +89,8 @@ func (d *alertDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescr
 		}, {
 			Attribute: "grafana.alert-rule.datasource",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Grafana datasource",
-				Other: "Grafana datasources",
+				One:   "Grafana data source",
+				Other: "Grafana data sources",
 			},
 		},
 	}
@@ -125,7 +125,7 @@ func getAllAlertRules(ctx context.Context, client *resty.Client) ([]discovery_ki
 
 		if err != nil {
 			log.Err(err).Msgf("Failed to retrieve alerts states from Grafana for datasource %s.", datasource.Name)
-			errs = append(errs, fmt.Errorf("failed to retrieve alert rules of datasource %s: %w", datasource.Name, err))
+			errs = append(errs, fmt.Errorf("failed to retrieve alert rules of data source %s: %w", datasource.Name, err))
 			continue
 		}
 
@@ -134,7 +134,7 @@ func getAllAlertRules(ctx context.Context, client *resty.Client) ([]discovery_ki
 				res.StatusCode(),
 				datasource.Name,
 				res.String())
-			errs = append(errs, fmt.Errorf("grafana API responded with unexpected status code %d while retrieving alert rules of datasource %s: %s", res.StatusCode(), datasource.Name, strings.TrimSpace(res.String())))
+			errs = append(errs, fmt.Errorf("grafana API responded with unexpected status code %d while retrieving alert rules of data source %s: %s", res.StatusCode(), datasource.Name, strings.TrimSpace(res.String())))
 			continue
 		} else {
 			log.Trace().Msgf("Grafana response: %v", perDatasourceResponse.AlertsData)
@@ -242,7 +242,7 @@ func getAllCompatibleDatasource(ctx context.Context, client *resty.Client) ([]Da
 
 	if err != nil {
 		log.Err(err).Msg("Failed to retrieve datasources from Grafana.")
-		return nil, fmt.Errorf("failed to retrieve datasources: %w", err)
+		return nil, fmt.Errorf("failed to retrieve data sources: %w", err)
 	}
 
 	grafanaResponseFiltered := make([]DataSource, 0)
@@ -250,7 +250,7 @@ func getAllCompatibleDatasource(ctx context.Context, client *resty.Client) ([]Da
 		log.Warn().Msgf("Grafana API responded with unexpected status code %d while retrieving alert states. Full response: %v",
 			res.StatusCode(),
 			res.String())
-		return nil, fmt.Errorf("grafana API responded with unexpected status code %d while retrieving datasources: %s", res.StatusCode(), strings.TrimSpace(res.String()))
+		return nil, fmt.Errorf("grafana API responded with unexpected status code %d while retrieving data sources: %s", res.StatusCode(), strings.TrimSpace(res.String()))
 	} else {
 		for _, ds := range grafanaResponse {
 			if isAlertRuleCompatible(ds) && isDatasourceHealthy(ctx, client, ds) {
