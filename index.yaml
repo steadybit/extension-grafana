@@ -9,6 +9,32 @@ entries:
           url: https://hub.steadybit.com
     apiVersion: v2
     appVersion: v1.2.5
+    created: "2026-12-28T15:58:37.431303149Z"
+    dependencies:
+    - name: extensionlib
+      repository: https://steadybit.github.io/helm-charts
+      version: ^1.7.0
+    description: Steadybit grafana extension Helm chart for Kubernetes.
+    digest: 1acfabc89d09168c5204318ce5d2d00af67c3c8caf68617ea531665bba647fac
+    home: https://www.steadybit.com/
+    icon: https://steadybit-website-assets.s3.amazonaws.com/logo-symbol-transparent.png
+    maintainers:
+    - email: antoine@steadybit.com
+      name: achoimet
+    name: steadybit-extension-grafana
+    sources:
+    - https://github.com/steadybit/extension-grafana
+    urls:
+    - https://github.com/steadybit/extension-grafana/releases/download/steadybit-extension-grafana-1.2.50/steadybit-extension-grafana-1.2.50.tgz
+    version: 1.2.50
+  - annotations:
+      artifacthub.io/links: |-
+        - name: Steadybit website
+          url: https://www.steadybit.com
+        - name: Steadybit reliability hub
+          url: https://hub.steadybit.com
+    apiVersion: v2
+    appVersion: v1.2.5
     created: "2026-12-28T06:26:36.207209479Z"
     dependencies:
     - name: extensionlib
@@ -1549,4 +1575,4 @@ entries:
     urls:
     - https://github.com/steadybit/extension-grafana/releases/download/steadybit-extension-grafana-1.1.5/steadybit-extension-grafana-1.1.5.tgz
     version: 1.1.5
-generated: "2026-12-28T06:26:36.207413269Z"
+generated: "2026-12-28T15:58:37.431569626Z"
