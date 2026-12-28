@@ -61,6 +61,6 @@ WORKDIR /
 COPY --from=build /app/extension /extension
 COPY --from=build /app/licenses /licenses
 
-EXPOSE 8080
+EXPOSE 8083 8084
 
 ENTRYPOINT ["/extension"]
