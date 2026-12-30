@@ -101,7 +101,11 @@ run: tidy build
 ## container: build the container image
 .PHONY: container
 container:
-	docker build --build-arg ADDITIONAL_BUILD_PARAMS="-cover -covermode=atomic" --build-arg SKIP_LICENSES_REPORT="true" -t extension-grafana:latest .
+	BUILD_WITH_COVERAGE=true SKIP_LICENSES_REPORT=true IMAGE_REPOSITORY=extension-grafana IMAGE_TAG=latest \
+		IMAGE_ARCH=$$(docker version --format '{{.Server.Arch}}') \
+		GORELEASER_CURRENT_TAG=$$(git describe --tags --abbrev=0 --match='v[0-9]*.[0-9]*.[0-9]*') \
+		goreleaser release --clean --snapshot --skip=sign,archive,nfpm,sbom
+	docker tag extension-grafana:latest-$$(docker version --format '{{.Server.Arch}}') extension-grafana:latest
 
 # ==================================================================================== #
 # EJECT
